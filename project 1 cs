@@ -1,0 +1,81 @@
+// Color Histogram Program
+// This program generates a 10x10 "image" made of random colors.
+// Each pixel is stored as a 32-bit unsigned integer (uint32_t).
+// The program calculates and displays histograms for the red,
+// green, and blue color channels using basic C++ features.
+
+#include <iostream>
+#include <vector>
+#include <cstdlib>
+#include <ctime>
+#include <cstdint>  // for uint32_t
+
+using namespace std;
+
+// Function to generate a random RGB color (0x00RRGGBB format)
+uint32_t generateRandomColor() {
+    uint8_t red = rand() % 256;
+    uint8_t green = rand() % 256;
+    uint8_t blue = rand() % 256;
+    return (red << 16) | (green << 8) | blue;
+}
+
+// Function to compute the red, green, and blue histograms
+void computeHistogram(const vector<vector<uint32_t>>& image,
+                      vector<int>& redHist,
+                      vector<int>& greenHist,
+                      vector<int>& blueHist) {
+    for (const auto& row : image) {
+        for (uint32_t color : row) {
+            uint8_t red = (color >> 16) & 0xFF;
+            uint8_t green = (color >> 8) & 0xFF;
+            uint8_t blue = color & 0xFF;
+
+            redHist[red]++;
+            greenHist[green]++;
+            blueHist[blue]++;
+        }
+    }
+}
+
+// Function to display the histogram (only non-zero values)
+void displayHistogram(const vector<int>& hist, const string& colorName) {
+    cout << "\n" << colorName << " Histogram:\n";
+    for (int i = 0; i < 256; ++i) {
+        if (hist[i] > 0) {
+            cout << "Value " << i << ": " << hist[i] << endl;
+        }
+    }
+}
+
+int main() {
+    const int ROWS = 10;
+    const int COLS = 10;
+
+    // Create a 2D vector to hold random color values
+    vector<vector<uint32_t>> image_data(ROWS, vector<uint32_t>(COLS));
+
+    srand(static_cast<unsigned int>(time(nullptr)));
+
+    // Populate image_data vector with random colors
+    for (int i = 0; i < ROWS; ++i) {
+        for (int j = 0; j < COLS; ++j) {
+            image_data[i][j] = generateRandomColor();
+        }
+    }
+
+    // Prepare histograms (256 possible values for each color channel)
+    vector<int> redHist(256, 0);
+    vector<int> greenHist(256, 0);
+    vector<int> blueHist(256, 0);
+
+    // Calculate red, green, and blue color histograms
+    computeHistogram(image_data, redHist, greenHist, blueHist);
+
+    // Display red, green, and blue color histograms
+    displayHistogram(redHist, "RED");
+    displayHistogram(greenHist, "GREEN");
+    displayHistogram(blueHist, "BLUE");
+
+    return 0;
+}
